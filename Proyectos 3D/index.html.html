@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Armado 3D — Espejo de piso con marco escalonado en 4 colores</title>
+<!-- Generado por scripts/build_visor_3d.py. No editar a mano: cambiar visor_3d.json o cortes.csv. -->
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  #escena { position: relative; flex: 0 0 52%; min-height: 0; overflow: hidden; background: linear-gradient(#f8fafc, #e2e8f0); }
+  #escena canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+  #tarjeta { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  @media (min-width: 900px) {
+    #app { flex-direction: row; }
+    #escena { flex: 1 1 0; }
+    #panel { flex: 0 0 390px; border-left: 1px solid #cbd5e1; }
+  }
+  .btn { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: rgba(255,255,255,.94);
+         color: #1f2933; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .btn:hover { border-color: #1f4e78; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn[aria-pressed="true"], .btn[aria-current="step"] { background: #1f4e78; border-color: #1f4e78; color: #fff; }
+  .btn:focus-visible, input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .cota { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 99px; background: #1f4e78; color: #fff;
+          font-size: 12px; font-weight: 700; white-space: nowrap; pointer-events: none; will-change: transform; }
+</style>
+</head>
+<body class="bg-white text-slate-800">
+<div id="app">
+  <section id="escena" aria-label="Modelo 3D del armado">
+    <div id="cotas" aria-hidden="true"></div>
+    <div class="absolute left-2 top-2 flex flex-wrap gap-1.5" style="right:110px">
+      <button class="btn" id="b-despiece" aria-pressed="false">Despiece</button>
+      <button class="btn" id="b-medidas" aria-pressed="false">Medidas</button>
+      <button class="btn" id="b-detalle" aria-pressed="false">Ver detalle</button>
+    </div>
+    <div class="absolute right-2 top-2 flex flex-col gap-1.5" role="group" aria-label="Vistas rápidas">
+      <button class="btn" data-vista="frente">Frente</button>
+      <button class="btn" data-vista="espalda">Espalda</button>
+      <button class="btn" data-vista="perfil">Perfil</button>
+      <button class="btn" data-vista="centrar">Centrar</button>
+    </div>
+    <div id="info" role="status" aria-live="polite"
+         class="absolute bottom-2 left-2 max-w-[80%] rounded-xl bg-white/95 px-3 py-2 text-sm shadow"></div>
+  </section>
+
+  <section id="panel" aria-label="Instrucciones">
+    <nav id="selector" class="flex gap-1 overflow-x-auto border-b border-slate-200 p-2" aria-label="Pasos"></nav>
+    <div id="tarjeta" class="p-4"></div>
+    <div class="flex gap-2 border-t border-slate-200 p-2" style="padding-bottom:max(.5rem,env(safe-area-inset-bottom))">
+      <button class="btn flex-1" id="b-atras">‹ Atrás</button>
+      <button class="btn" id="b-repetir">↻ Ver de nuevo</button>
+      <button class="btn flex-1" id="b-siguiente" style="background:#1f4e78;border-color:#1f4e78;color:#fff">Siguiente ›</button>
+    </div>
+  </section>
+</div>
+
+<script type="application/json" id="datos">{"slug":"espejo-marco-madera","nombre":"Espejo de piso con marco escalonado en 4 colores","inclinacion":3.2,"despiece":{"eje":"y","separacion":150},"materiales":{"mdf":{"color":"#D2A56D"},"plywood":{"color":"#E6C68F"},"cinta":{"color":"#F2F2F2"},"espejo":{"color":"#CFE4EC","fijo":true,"brillo":true},"goma":{"color":"#4B5563"},"correa":{"color":"#2B2F36"}},"piezas":[{"entra":[-350,350,0],"capa":0,"pintura":[{"paso":5,"orden":2,"color":"#5DBDB3","eje":"z","desde":0,"hasta":600},{"paso":5,"orden":1,"color":"#E3A52B","eje":"z","desde":600,"hasta":1600}],"corte":"Escalón lado largo","nombre":"Escalón izquierdo","material":"mdf","x":0,"y":0,"z":0,"ancho":60,"fondo":18,"alto":1600,"inglete":"+x","paso":1,"base":{"paso":4,"color":"#F3EFE4"},"medida":"160 × 6 cm · 1,8 cm de grueso · puntas a 45°"},{"entra":[350,350,0],"capa":0,"pintura":[{"paso":5,"orden":1,"color":"#EE8A2E","eje":"z","desde":0,"hasta":950},{"paso":5,"orden":2,"color":"#B83A30","eje":"z","desde":950,"hasta":1600}],"corte":"Escalón lado largo","nombre":"Escalón derecho","material":"mdf","x":640,"y":0,"z":0,"ancho":60,"fondo":18,"alto":1600,"inglete":"-x","paso":1,"base":{"paso":4,"color":"#F3EFE4"},"medida":"160 × 6 cm · 1,8 cm de grueso · puntas a 45°"},{"entra":[0,350,350],"capa":0,"pintura":[{"paso":5,"orden":1,"color":"#E3A52B","eje":"x","desde":0,"hasta":350},{"paso":5,"orden":2,"color":"#B83A30","eje":"x","desde":350,"hasta":700}],"corte":"Escalón travesaño","nombre":"Escalón de arriba","material":"mdf","x":0,"y":0,"z":1540,"ancho":700,"fondo":18,"alto":60,"inglete":"-z","paso":1,"base":{"paso":4,"color":"#F3EFE4"},"medida":"70 × 6 cm · 1,8 cm de grueso · puntas a 45°"},{"entra":[0,350,-350],"capa":0,"pintura":[{"paso":5,"orden":2,"color":"#5DBDB3","eje":"x","desde":0,"hasta":350},{"paso":5,"orden":1,"color":"#EE8A2E","eje":"x","desde":350,"hasta":700}],"corte":"Escalón travesaño","nombre":"Escalón de abajo","material":"mdf","x":0,"y":0,"z":0,"ancho":700,"fondo":18,"alto":60,"inglete":"+z","paso":1,"base":{"paso":4,"color":"#F3EFE4"},"medida":"70 × 6 cm · 1,8 cm de grueso · puntas a 45°"},{"entra":[-350,350,0],"capa":1,"pintura":[{"paso":5,"orden":2,"color":"#5DBDB3","eje":"z","desde":0,"hasta":600},{"paso":5,"orden":1,"color":"#E3A52B","eje":"z","desde":600,"hasta":1600}],"corte":"Marco frontal lado largo","nombre":"Marco izquierdo","material":"mdf","x":0,"y":18,"z":0,"ancho":100,"fondo":18,"alto":1600,"inglete":"+x","paso":2,"base":{"paso":4,"color":"#F3EFE4"},"medida":"160 × 10 cm · 1,8 cm de grueso · puntas a 45°"},{"entra":[350,350,0],"capa":1,"pintura":[{"paso":5,"orden":1,"color":"#EE8A2E","eje":"z","desde":0,"hasta":950},{"paso":5,"orden":2,"color":"#B83A30","eje":"z","desde":950,"hasta":1600}],"corte":"Marco frontal lado largo","nombre":"Marco derecho","material":"mdf","x":600,"y":18,"z":0,"ancho":100,"fondo":18,"alto":1600,"inglete":"-x","paso":2,"base":{"paso":4,"color":"#F3EFE4"},"medida":"160 × 10 cm · 1,8 cm de grueso · puntas a 45°"},{"entra":[0,350,350],"capa":1,"pintura":[{"paso":5,"orden":1,"color":"#E3A52B","eje":"x","desde":0,"hasta":350},{"paso":5,"orden":2,"color":"#B83A30","eje":"x","desde":350,"hasta":700}],"corte":"Marco frontal travesaño","nombre":"Marco de arriba","material":"mdf","x":0,"y":18,"z":1500,"ancho":700,"fondo":18,"alto":100,"inglete":"-z","paso":2,"base":{"paso":4,"color":"#F3EFE4"},"medida":"70 × 10 cm · 1,8 cm de grueso · puntas a 45°"},{"entra":[0,350,-350],"capa":1,"pintura":[{"paso":5,"orden":2,"color":"#5DBDB3","eje":"x","desde":0,"hasta":350},{"paso":5,"orden":1,"color":"#EE8A2E","eje":"x","desde":350,"hasta":700}],"corte":"Marco frontal travesaño","nombre":"Marco de abajo","material":"mdf","x":0,"y":18,"z":0,"ancho":700,"fondo":18,"alto":100,"inglete":"+z","paso":2,"base":{"paso":4,"color":"#F3EFE4"},"medida":"70 × 10 cm · 1,8 cm de grueso · puntas a 45°"},{"entra":[0,600,0],"capa":2,"pintura":[],"corte":"Rebaje lado largo","nombre":"Rebaje izquierdo","material":"plywood","x":0,"y":36,"z":0,"ancho":85,"fondo":6,"alto":1600,"paso":3,"medida":"160 × 8,5 cm · 0,6 cm de grueso"},{"entra":[0,600,0],"capa":2,"pintura":[],"corte":"Rebaje lado largo","nombre":"Rebaje derecho","material":"plywood","x":615,"y":36,"z":0,"ancho":85,"fondo":6,"alto":1600,"paso":3,"medida":"160 × 8,5 cm · 0,6 cm de grueso"},{"entra":[0,600,0],"capa":2,"pintura":[],"corte":"Rebaje travesaño","nombre":"Rebaje de arriba","material":"plywood","x":85,"y":36,"z":1515,"ancho":530,"fondo":6,"alto":85,"paso":3,"medida":"53 × 8,5 cm · 0,6 cm de grueso"},{"entra":[0,600,0],"capa":2,"pintura":[],"corte":"Rebaje travesaño","nombre":"Rebaje de abajo","material":"plywood","x":85,"y":36,"z":0,"ancho":530,"fondo":6,"alto":85,"paso":3,"medida":"53 × 8,5 cm · 0,6 cm de grueso"},{"entra":[0,300,0],"capa":3,"pintura":[],"nombre":"Cinta doble faz izquierda","medida":"Tiras de máximo 1,2 cm de ancho, para que no asomen por el frente","material":"cinta","x":88,"y":36,"z":88,"ancho":12,"fondo":2,"alto":1424,"paso":6},{"entra":[0,300,0],"capa":3,"pintura":[],"nombre":"Cinta doble faz derecha","medida":"Tiras de máximo 1,2 cm de ancho, para que no asomen por el frente","material":"cinta","x":600,"y":36,"z":88,"ancho":12,"fondo":2,"alto":1424,"paso":6},{"entra":[0,300,0],"capa":3,"pintura":[],"nombre":"Cinta doble faz de arriba","medida":"Tiras de máximo 1,2 cm de ancho, para que no asomen por el frente","material":"cinta","x":100,"y":36,"z":1500,"ancho":500,"fondo":2,"alto":12,"paso":6},{"entra":[0,300,0],"capa":3,"pintura":[],"nombre":"Cinta doble faz de abajo","medida":"Tiras de máximo 1,2 cm de ancho, para que no asomen por el frente","material":"cinta","x":100,"y":36,"z":88,"ancho":500,"fondo":2,"alto":12,"paso":6},{"entra":[0,800,0],"capa":4,"pintura":[],"nombre":"Espejo","medida":"142,4 × 52,4 cm · 0,4 cm de grueso (cortado en la vidriería)","material":"espejo","x":88,"y":38,"z":88,"ancho":524,"fondo":4,"alto":1424,"paso":6,"orden":2},{"entra":[0,800,0],"capa":5,"pintura":[],"corte":"Respaldo","nombre":"Respaldo","material":"plywood","x":10,"y":42,"z":10,"ancho":680,"fondo":6,"alto":1580,"paso":7,"medida":"158 × 68 cm · 0,6 cm de grueso"},{"entra":[0,0,-150],"capa":1,"pintura":[],"nombre":"Almohadilla antideslizante 1","medida":"1,3 cm de ancho, adhesiva","material":"goma","x":40,"y":12,"z":-3,"ancho":13,"fondo":13,"alto":3,"paso":8},{"entra":[0,0,-150],"capa":1,"pintura":[],"nombre":"Almohadilla antideslizante 2","medida":"1,3 cm de ancho, adhesiva","material":"goma","x":240,"y":12,"z":-3,"ancho":13,"fondo":13,"alto":3,"paso":8},{"entra":[0,0,-150],"capa":1,"pintura":[],"nombre":"Almohadilla antideslizante 3","medida":"1,3 cm de ancho, adhesiva","material":"goma","x":447,"y":12,"z":-3,"ancho":13,"fondo":13,"alto":3,"paso":8},{"entra":[0,0,-150],"capa":1,"pintura":[],"nombre":"Almohadilla antideslizante 4","medida":"1,3 cm de ancho, adhesiva","material":"goma","x":647,"y":12,"z":-3,"ancho":13,"fondo":13,"alto":3,"paso":8},{"entra":[0,0,400],"capa":6,"pintura":[],"nombre":"Correa antivuelco","medida":"Un extremo al marco, a 5 cm del borde de arriba; el otro, a la pared","material":"correa","x":340,"y":48,"z":1535,"ancho":20,"fondo":2,"alto":170,"paso":8,"orden":2}],"tornillos":[{"entra":[0,260,0],"capa":1.6,"orden":2,"color":"#6b7280","diametro":4,"nombre":"Tornillos del marco","medida":"1 pulgada (2,5 cm) de largo, uno cada 20 cm, entran por detrás","paso":2,"punta":[0,-1,0],"largo":25,"puntos":[[30.0,36.0,100.0],[30.0,36.0,300.0],[30.0,36.0,500.0],[30.0,36.0,700.0],[30.0,36.0,900.0],[30.0,36.0,1100.0],[30.0,36.0,1300.0],[30.0,36.0,1500.0],[670.0,36.0,100.0],[670.0,36.0,300.0],[670.0,36.0,500.0],[670.0,36.0,700.0],[670.0,36.0,900.0],[670.0,36.0,1100.0],[670.0,36.0,1300.0],[670.0,36.0,1500.0],[130.0,36.0,1570.0],[350.0,36.0,1570.0],[570.0,36.0,1570.0],[130.0,36.0,30.0],[350.0,36.0,30.0],[570.0,36.0,30.0]]},{"entra":[0,260,0],"capa":2.6,"orden":2,"color":"#6b7280","diametro":4,"nombre":"Tornillos del rebaje","medida":"1 pulgada (2,5 cm) de largo, uno cada 20 cm, entran por detrás","paso":3,"punta":[0,-1,0],"largo":25,"puntos":[[15.0,42.0,100.0],[15.0,42.0,300.0],[15.0,42.0,500.0],[15.0,42.0,700.0],[15.0,42.0,900.0],[15.0,42.0,1100.0],[15.0,42.0,1300.0],[15.0,42.0,1500.0],[685.0,42.0,100.0],[685.0,42.0,300.0],[685.0,42.0,500.0],[685.0,42.0,700.0],[685.0,42.0,900.0],[685.0,42.0,1100.0],[685.0,42.0,1300.0],[685.0,42.0,1500.0],[150.0,42.0,1585.0],[350.0,42.0,1585.0],[550.0,42.0,1585.0],[150.0,42.0,15.0],[350.0,42.0,15.0],[550.0,42.0,15.0]]},{"entra":[0,260,0],"capa":5.6,"orden":2,"color":"#6b7280","diametro":4,"nombre":"Tornillos del respaldo","medida":"1 pulgada (2,5 cm) de largo, uno cada 20 cm, entran por detrás","paso":7,"punta":[0,-1,0],"largo":25,"puntos":[[50.0,48.0,100.0],[50.0,48.0,300.0],[50.0,48.0,500.0],[50.0,48.0,700.0],[50.0,48.0,900.0],[50.0,48.0,1100.0],[50.0,48.0,1300.0],[50.0,48.0,1500.0],[650.0,48.0,100.0],[650.0,48.0,300.0],[650.0,48.0,500.0],[650.0,48.0,700.0],[650.0,48.0,900.0],[650.0,48.0,1100.0],[650.0,48.0,1300.0],[650.0,48.0,1500.0],[130.0,48.0,1550.0],[276.7,48.0,1550.0],[423.3,48.0,1550.0],[570.0,48.0,1550.0],[130.0,48.0,50.0],[276.7,48.0,50.0],[423.3,48.0,50.0],[570.0,48.0,50.0]]},{"entra":[0,260,0],"capa":6.4,"orden":3,"color":"#6b7280","diametro":4,"nombre":"Tornillo de la correa al marco","medida":"1 pulgada (2,5 cm), al centro y a 5 cm del borde de arriba","paso":8,"punta":[0,-1,0],"largo":25,"puntos":[[350,50,1550]]},{"entra":[0,-260,0],"capa":6.4,"orden":3,"color":"#6b7280","diametro":5,"nombre":"Tornillo de la correa a la pared","medida":"1 1/2 pulgada (3,8 cm), con tarugo de 1/4 de pulgada","paso":8,"punta":[0,1,0],"largo":38,"puntos":[[350,48,1690]]}],"pasos":[{"chips":["70 × 160 cm","4,8 cm de fondo","Unos 22 kg"],"subpasos":[],"cotas":[{"de":[0,0,1600],"a":[700,0,1600],"texto":"70 cm","separa":[0,0,90]},{"de":[700,0,0],"a":[700,0,1600],"texto":"160 cm","separa":[90,0,0]},{"de":[0,0,0],"a":[0,0,600],"texto":"60 cm","separa":[-90,0,0]},{"de":[700,0,0],"a":[700,0,950],"texto":"95 cm","separa":[200,0,0]}],"titulo":"Vista final","pose":"de_pie","vista":[28,10],"vista_despiece":[55,14],"texto":"Así queda tu espejo: marco de dos niveles en 4 colores, espejo por detrás y todos los tornillos escondidos. Toca «Despiece» para ver las capas.","detalle":{"punto":[640,18,1540],"radio":170,"vista":[-28,22],"texto":"El escalón de 6 cm sobresale 1,8 cm sobre el marco de 10 cm."}},{"chips":["2 × Escalón largo","2 × Escalón corto","Escuadra de carpintero"],"subpasos":["Cubre el piso con el plástico protector.","Pon las 4 tiras de 6 cm boca abajo, formando un rectángulo.","Cierra las puntas en diagonal, sin huecos.","Revisa las 4 esquinas con la escuadra."],"cotas":[{"de":[0,18,1600],"a":[700,18,1600],"texto":"70 cm","separa":[0,0,90]},{"de":[700,18,0],"a":[700,18,1600],"texto":"160 cm","separa":[90,0,0]},{"de":[0,18,800],"a":[60,18,800],"texto":"6 cm","separa":[0,50,0]}],"titulo":"Forma el rectángulo del escalón","bloque":1,"pose":"boca_abajo","vista":[25,42],"nota":"La cara que toca el piso es la que se verá de frente. Todavía no uses cola.","verificacion":"El rectángulo mide 70 × 160 cm y las esquinas cierran a 90°.","detalle":{"punto":[670,18,1570],"radio":130,"vista":[20,50],"texto":"Dos puntas a 45° se juntan y forman una esquina de 90°."}},{"chips":["2 × Marco largo","2 × Marco corto","Cola blanca","22 tornillos de 1 pulgada","Broca avellanadora"],"subpasos":["Pon cola en zigzag sobre el escalón.","Apoya las 4 tiras de 10 cm, parejas con el borde de afuera.","Haz un agujero cada 20 cm, a 3 cm del borde.","Atornilla y limpia la cola que salga."],"cotas":[{"de":[0,36,800],"a":[100,36,800],"texto":"10 cm","separa":[0,40,0]},{"de":[670,36,1100],"a":[700,36,1100],"texto":"3 cm del borde","separa":[0,40,0]},{"de":[670,36,500],"a":[670,36,700],"texto":"cada 20 cm","separa":[-120,0,0]},{"de":[0,36,1600],"a":[700,36,1600],"texto":"70 cm","separa":[0,0,90]}],"titulo":"Pega y atornilla el marco encima","bloque":1,"pose":"boca_abajo","vista":[25,42],"nota":"Haz los agujeros poco profundos: la broca no debe pasar al otro lado.","verificacion":"Los bordes de afuera quedan parejos. Espera 2 horas antes de moverlo.","detalle":{"punto":[650,30,1550],"radio":150,"vista":[35,38],"texto":"El tornillo entra por el marco y muerde el escalón: de frente no se ve."}},{"chips":["2 × Rebaje largo","2 × Rebaje corto","Cola blanca","22 tornillos de 1 pulgada"],"subpasos":["Presenta las 2 tiras largas de plywood, parejas con el borde de afuera.","Encaja las 2 cortas entre ellas, arriba y abajo.","Ponles cola y vuelve a colocarlas.","Atornilla cada 20 cm, a 1,5 cm del borde de afuera."],"cotas":[{"de":[0,42,800],"a":[85,42,800],"texto":"8,5 cm","separa":[0,40,0]},{"de":[600,42,900],"a":[615,42,900],"texto":"1,5 cm libres","separa":[0,40,0]},{"de":[685,42,400],"a":[700,42,400],"texto":"1,5 cm del borde","separa":[0,40,0]}],"titulo":"Agrega el rebaje por detrás","bloque":2,"pose":"boca_abajo","vista":[25,42],"nota":"Atornilla solo a 1,5 cm del borde: ahí debajo está el escalón y la punta no sale por el frente.","verificacion":"Por dentro queda un borde parejo de 1,5 cm: ahí se apoya el espejo.","detalle":{"punto":[610,38,1510],"radio":120,"vista":[-35,42],"texto":"La ceja: 1,5 cm del marco quedan libres para apoyar el espejo."}},{"chips":["Masilla","Lija 120 y 220","Sellador","Brocha de 2 pulgadas"],"subpasos":["Rellena rendijas y golpes con masilla. Espera 2 horas.","Voltea el marco boca arriba entre dos personas.","Lija todo con grano 120 y luego 220. Quita el polvo.","Pasa el sellador; a los cantos, 2 manos. Espera 4 horas."],"cotas":[{"de":[0,0,800],"a":[60,0,800],"texto":"6 cm","separa":[0,-40,0]},{"de":[60,18,500],"a":[100,18,500],"texto":"4 cm","separa":[0,-50,0]},{"de":[0,0,1600],"a":[700,0,1600],"texto":"70 cm","separa":[0,0,90]}],"titulo":"Masilla, lija y sella","bloque":3,"pose":"boca_arriba","vista":[22,48],"nota":"Usa mascarilla y gafas al lijar. El sellador evita que el MDF chupe la pintura.","verificacion":"El marco está blanco, liso al tacto y seco.","detalle":{"punto":[650,10,60],"radio":130,"vista":[28,40],"texto":"Los cantos del MDF chupan más: dales 2 manos de sellador."}},{"chips":["Mostaza","Naranja","Terracota","Turquesa","Cinta de pintor","Barniz"],"subpasos":["Pinta mostaza y naranja, 2 manos. Espera 4 horas.","Pega cinta en las 4 líneas de corte y sella su filo con el color ya pintado.","Pinta terracota y turquesa, 2 manos, y quita la cinta con la última aún húmeda.","Al otro día, pasa 2 manos de barniz."],"cotas":[{"de":[0,0,0],"a":[0,0,600],"texto":"60 cm","separa":[-90,0,0]},{"de":[700,0,0],"a":[700,0,950],"texto":"95 cm","separa":[90,0,0]},{"de":[0,0,1600],"a":[350,0,1600],"texto":"35 cm","separa":[0,0,90]},{"de":[0,0,0],"a":[350,0,0],"texto":"35 cm","separa":[0,0,-90]}],"titulo":"Pinta los 4 colores","bloque":3,"pose":"boca_arriba","vista":[0,62],"nota":"Los cortes no van a la misma altura: 60 cm del piso a la izquierda y 95 cm a la derecha.","verificacion":"Cuatro colores con líneas nítidas. Espera 24 horas antes de montar el espejo.","detalle":{"punto":[50,5,600],"radio":150,"vista":[-15,50],"texto":"Corte de la izquierda, a 60 cm: turquesa abajo y mostaza arriba."}},{"chips":["1 × Espejo","Cinta doble faz","Guantes anticorte","2 personas"],"subpasos":["Voltea el marco boca abajo sobre el plástico.","Pega la cinta doble faz en el borde de 1,5 cm.","Baja el espejo entre dos, con la cara que refleja hacia el piso.","Presiona suave todo el contorno."],"cotas":[{"de":[88,42,1512],"a":[612,42,1512],"texto":"52,4 cm","separa":[0,0,170]},{"de":[612,42,88],"a":[612,42,1512],"texto":"142,4 cm","separa":[170,0,0]},{"de":[88,42,800],"a":[100,42,800],"texto":"1,2 cm escondidos","separa":[0,50,0]}],"titulo":"Coloca el espejo","bloque":4,"pose":"boca_abajo","vista":[25,42],"nota":"La cinta no debe asomar por dentro del marco: recórtala a 1,2 cm de ancho.","verificacion":"El espejo quedó parejo y no se mueve.","detalle":{"punto":[610,40,1510],"radio":110,"vista":[-35,42],"texto":"El vidrio se apoya 1,2 cm sobre el borde del marco, con 0,3 cm de aire alrededor."}},{"chips":["1 × Respaldo","24 tornillos de 1 pulgada","Broca avellanadora"],"subpasos":["Centra el respaldo: queda 1 cm libre en todo el borde.","Marca una línea a 5 cm del borde del marco.","Haz un agujero cada 20 cm y atornilla."],"cotas":[{"de":[10,48,1590],"a":[690,48,1590],"texto":"68 cm","separa":[0,0,100]},{"de":[690,48,10],"a":[690,48,1590],"texto":"158 cm","separa":[100,0,0]},{"de":[0,48,900],"a":[50,48,900],"texto":"5 cm del borde","separa":[0,50,0]}],"titulo":"Atornilla el respaldo","bloque":4,"pose":"boca_abajo","vista":[25,42],"nota":"Nunca atornilles más adentro de esa línea: detrás está el vidrio. No lleva cola, para poder cambiar el espejo.","verificacion":"El respaldo no baila y ningún tornillo quedó sobre el espejo.","detalle":{"punto":[650,46,1550],"radio":130,"vista":[30,42],"texto":"Los tornillos van a 5 cm del borde: sobre el marco, lejos del vidrio."}},{"chips":["Correa antivuelco","Almohadillas","Tarugo y tornillo de 1 1/2 pulgada","2 personas"],"subpasos":["Pega las almohadillas en la base.","Atornilla la correa por detrás, al centro y a 5 cm del borde de arriba.","Apóyalo entre dos, con la base a unos 9 cm de la pared.","Haz el agujero en la pared, mete el tarugo y atornilla la correa."],"cotas":[{"de":[0,0,1600],"a":[700,0,1600],"texto":"70 cm","separa":[0,0,90]},{"de":[700,0,0],"a":[700,0,1600],"texto":"160 cm","separa":[90,0,0]},{"de":[350,0,1550],"a":[350,0,1600],"texto":"5 cm","separa":[0,-60,0]}],"titulo":"Levántalo y fíjalo a la pared","bloque":4,"pose":"apoyado","pared":true,"vista":[32,14],"nota":"La correa es obligatoria: sin ella el espejo se puede caer hacia adelante.","verificacion":"Al jalarlo suave hacia ti, la correa lo detiene.","detalle":{"punto":[350,48,1610],"radio":170,"vista":[35,38],"texto":"La correa une el marco con la pared. A 5 cm del borde de arriba todavía hay marco detrás; más abajo está el vidrio."}}]}</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("datos").textContent);
+  var $ = function (id) { return document.getElementById(id); };
+
+  // Escribe siempre con textContent: los textos del proyecto nunca se interpretan como HTML.
+  function el(tag, clases, texto) {
+    var n = document.createElement(tag);
+    if (clases) n.className = clases;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+  }
+
+  // ---------- Tarjeta de instrucciones (funciona aunque falle el 3D) ----------
+  var paso = 0, CLAVE = "visor3d:" + D.slug;
+  var marcados = {};
+  try { marcados = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { /* sin almacenamiento */ }
+
+  function pintarTarjeta() {
+    var P = D.pasos[paso], t = $("tarjeta");
+    t.textContent = "";
+    t.appendChild(el("p", "text-xs font-bold uppercase tracking-wide text-slate-500",
+      paso ? "Paso " + paso + " de " + (D.pasos.length - 1) : D.nombre));
+    t.appendChild(el("h1", "mt-0.5 text-xl font-bold leading-tight text-sky-900", P.titulo));
+    if (P.texto) t.appendChild(el("p", "mt-1 text-sm text-slate-600", P.texto));
+    if (P.chips.length) {
+      var c = el("div", "mt-3 flex flex-wrap gap-1.5");
+      P.chips.forEach(function (x) { c.appendChild(el("span", "rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900", x)); });
+      t.appendChild(c);
+    }
+    if (P.subpasos.length) {
+      var ul = el("ul", "mt-3 space-y-1");
+      P.subpasos.forEach(function (x, i) {
+        var k = paso + "." + i, li = el("li"), lab = el("label", "flex cursor-pointer gap-3 rounded-lg p-2 text-[15px] leading-snug hover:bg-slate-50");
+        var inp = el("input", "mt-0.5 h-5 w-5 shrink-0 accent-emerald-600"), sp = el("span", "", x);
+        inp.type = "checkbox";
+        inp.checked = !!marcados[k];
+        var ver = function () { sp.style.opacity = inp.checked ? .5 : 1; };
+        inp.addEventListener("change", function () {
+          marcados[k] = inp.checked; ver();
+          try { localStorage.setItem(CLAVE, JSON.stringify(marcados)); } catch (e) { /* sin almacenamiento */ }
+        });
+        ver(); lab.appendChild(inp); lab.appendChild(sp); li.appendChild(lab); ul.appendChild(li);
+      });
+      t.appendChild(ul);
+    }
+    if (P.nota) t.appendChild(el("p", "mt-3 rounded-lg border-l-4 border-amber-500 bg-amber-50 p-2.5 text-sm", P.nota));
+    if (P.verificacion) t.appendChild(el("p", "mt-3 rounded-lg bg-emerald-50 p-2.5 text-sm font-semibold text-emerald-800", "✓ " + P.verificacion));
+    t.scrollTop = 0;
+    $("b-atras").disabled = paso === 0;
+    $("b-siguiente").disabled = paso === D.pasos.length - 1;
+    Array.prototype.forEach.call($("selector").children, function (b, i) {
+      if (i === paso) { b.setAttribute("aria-current", "step"); b.scrollIntoView({ block: "nearest", inline: "center" }); }
+      else b.removeAttribute("aria-current");
+    });
+  }
+
+  function info(titulo, detalle) {
+    var n = $("info");
+    n.textContent = "";
+    if (titulo) n.appendChild(el("b", "block text-sky-900", titulo));
+    n.appendChild(el("span", "text-slate-600", detalle));
+  }
+  var AYUDA = "Arrastra para girar · toca una pieza";
+
+  var escena3d = null;
+  function ir(n, sinAnimar) {
+    paso = Math.max(0, Math.min(D.pasos.length - 1, n));
+    pintarTarjeta();
+    info("", AYUDA);
+    try { history.replaceState(null, "", "#paso=" + paso); } catch (e) { /* file:// en algunos navegadores */ }
+    if (escena3d) escena3d.entrar(sinAnimar);
+  }
+
+  D.pasos.forEach(function (P, i) {
+    var b = el("button", "btn", i ? String(i) : "Final");
+    b.title = P.titulo;
+    b.setAttribute("aria-label", (i ? "Paso " + i + ": " : "") + P.titulo);
+    b.addEventListener("click", function () { ir(i); });
+    $("selector").appendChild(b);
+  });
+  $("b-atras").addEventListener("click", function () { ir(paso - 1); });
+  $("b-siguiente").addEventListener("click", function () { ir(paso + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight") ir(paso + 1);
+    if (e.key === "ArrowLeft") ir(paso - 1);
+  });
+
+  // ---------- Escena 3D ----------
+  function crearEscena() {
+    var S = 0.01, V3 = THREE.Vector3, caja = $("escena");
+    var GRIS = "#c3c9d1", LINEA = "#55616e", LINEA_NUEVA = "#7a3e00", RESALTE = "#ff9d2e";
+    var QUIETO = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    caja.insertBefore(renderer.domElement, caja.firstChild);
+
+    var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.12;
+
+    var color = function (hex) { return new THREE.Color(hex).convertSRGBToLinear(); };
+
+    // Modelo en mm (x → derecha, y → atrás, z → arriba) llevado a Three (Y arriba, el frente mira a +Z).
+    var lim = { a: [1e9, 1e9, 1e9], b: [-1e9, -1e9, -1e9] };
+    D.piezas.forEach(function (p) {
+      if (!p.corte) return;
+      [p.x, p.y, p.z].forEach(function (v, i) {
+        lim.a[i] = Math.min(lim.a[i], v);
+        lim.b[i] = Math.max(lim.b[i], v + [p.ancho, p.fondo, p.alto][i]);
+      });
+    });
+    var C = [0, 1, 2].map(function (i) { return (lim.a[i] + lim.b[i]) / 2; });
+    var TAM = Math.max(lim.b[0] - lim.a[0], lim.b[1] - lim.a[1], lim.b[2] - lim.a[2]) * S;
+    function m(q) { return new V3((q[0] - C[0]) * S, (q[2] - C[2]) * S, -(q[1] - C[1]) * S); }
+    function dir(q) { return new V3(q[0] * S, q[2] * S, -q[1] * S); }
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xaab3be, 0.6));
+    var sol = new THREE.DirectionalLight(0xffffff, 0.46);
+    sol.position.set(-TAM * 0.7, TAM * 1.7, TAM * 1.1);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(2048, 2048);
+    sol.shadow.bias = -0.0006;
+    sol.shadow.normalBias = 0.02;
+    ["left", "bottom"].forEach(function (k) { sol.shadow.camera[k] = -TAM; });
+    ["right", "top"].forEach(function (k) { sol.shadow.camera[k] = TAM; });
+    sol.shadow.camera.far = TAM * 6;
+    scene.add(sol);
+    var relleno = new THREE.DirectionalLight(0xffffff, 0.2);
+    relleno.position.set(TAM, TAM * 0.6, -TAM);
+    scene.add(relleno);
+
+    var piso = new THREE.Mesh(new THREE.PlaneGeometry(TAM * 8, TAM * 8), new THREE.ShadowMaterial({ opacity: 0.2 }));
+    piso.rotation.x = -Math.PI / 2;
+    piso.receiveShadow = true;
+    scene.add(piso);
+    var pared = new THREE.Mesh(new THREE.PlaneGeometry(TAM * 1.9, TAM * 1.35),
+      new THREE.MeshLambertMaterial({ color: color("#eef1f4") }));
+    pared.receiveShadow = true;
+    scene.add(pared);
+
+    var modelo = new THREE.Group();
+    scene.add(modelo);
+
+    // ---- geometría ----
+    var DIM = ["ancho", "fondo", "alto"], EJES = ["x", "y", "z"];
+
+    /** Contorno de la pieza (largo × ancho), con las puntas a 45° si lleva inglete, y su grosor. */
+    function contorno(p) {
+      var orden = [0, 1, 2].sort(function (i, j) { return p[DIM[j]] - p[DIM[i]] || i - j; });
+      var L = orden[0], W = orden[1], T = orden[2];
+      if (p.inglete) {
+        W = EJES.indexOf(p.inglete[1]);
+        var resto = orden.filter(function (i) { return i !== W; });
+        L = resto[0]; T = resto[1];
+      }
+      var l0 = p[EJES[L]], l1 = l0 + p[DIM[L]], w0 = p[EJES[W]], w1 = w0 + p[DIM[W]], pts;
+      if (p.inglete) {
+        var adentro = p.inglete[0] === "+" ? w1 : w0, afuera = p.inglete[0] === "+" ? w0 : w1, a = w1 - w0;
+        var ini = p.extremos !== "fin" ? a : 0, fin = p.extremos !== "inicio" ? a : 0;
+        pts = [[l0, afuera], [l1, afuera], [l1 - fin, adentro], [l0 + ini, adentro]];
+      } else pts = [[l0, w0], [l1, w0], [l1, w1], [l0, w1]];
+      return { L: L, W: W, T: T, pts: pts, t0: p[EJES[T]], t1: p[EJES[T]] + p[DIM[T]] };
+    }
+    function recortar(pts, k, limite, signo) {
+      var out = [];
+      pts.forEach(function (a, i) {
+        var b = pts[(i + 1) % pts.length], da = (a[k] - limite) * signo, db = (b[k] - limite) * signo;
+        if (da >= 0) out.push(a);
+        if ((da > 0 && db < 0) || (da < 0 && db > 0)) {
+          var f = da / (da - db);
+          out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+        }
+      });
+      return out;
+    }
+    function punto(c, q, t) {
+      var r = [0, 0, 0];
+      r[c.L] = q[0]; r[c.W] = q[1]; r[c.T] = t;
+      return m(r);
+    }
+    function malla(c, pts) {
+      var pos = [], tri = function (a, b, d) { [a, b, d].forEach(function (v) { pos.push(v.x, v.y, v.z); }); };
+      var A = pts.map(function (q) { return punto(c, q, c.t0); }), B = pts.map(function (q) { return punto(c, q, c.t1); });
+      // Se orienta cada cara hacia afuera comparándola con el centro de la pieza.
+      var centro = new V3();
+      A.concat(B).forEach(function (v) { centro.add(v); });
+      centro.multiplyScalar(1 / (2 * pts.length));
+      var cara = function (a, b, d) {
+        var n = new V3().subVectors(b, a).cross(new V3().subVectors(d, a));
+        if (n.dot(new V3().subVectors(a, centro)) < 0) tri(a, d, b); else tri(a, b, d);
+      };
+      for (var i = 0; i < pts.length; i++) {
+        var j = (i + 1) % pts.length;
+        cara(A[i], A[j], B[j]); cara(A[i], B[j], B[i]);
+        if (i > 0 && i < pts.length - 1) { cara(A[0], A[i], A[i + 1]); cara(B[0], B[i], B[i + 1]); }
+      }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.computeVertexNormals();
+      return g;
+    }
+    function aristas(c) {
+      var pos = [], n = c.pts.length, seg = function (a, b) { pos.push(a.x, a.y, a.z, b.x, b.y, b.z); };
+      for (var i = 0; i < n; i++) {
+        var a = c.pts[i], b = c.pts[(i + 1) % n];
+        seg(punto(c, a, c.t0), punto(c, b, c.t0));
+        seg(punto(c, a, c.t1), punto(c, b, c.t1));
+        seg(punto(c, a, c.t0), punto(c, a, c.t1));
+      }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      return g;
+    }
+
+    var piezas = [], tocables = [];
+    D.piezas.forEach(function (p) {
+      var mat = D.materiales[p.material], c = contorno(p), g = new THREE.Group();
+      var o = { d: p, g: g, partes: [], esquinas: [], fijo: !!mat.fijo };
+      var zonas = p.pintura.length ? p.pintura : [null];
+      zonas.forEach(function (z) {
+        var pts = c.pts;
+        if (z && z.eje) {
+          var k = EJES.indexOf(z.eje) === c.L ? 0 : 1;
+          pts = recortar(recortar(pts, k, z.desde, 1), k, z.hasta, -1);
+        }
+        if (pts.length < 3) return;
+        var ma = new THREE.MeshStandardMaterial({ roughness: mat.brillo ? 0.12 : 0.78, metalness: 0,
+          polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+        var me = new THREE.Mesh(malla(c, pts), ma);
+        me.castShadow = me.receiveShadow = true;
+        me.userData.o = o;
+        tocables.push(me);
+        g.add(me);
+        o.partes.push({ mat: ma, zona: z });
+      });
+      o.linea = new THREE.LineSegments(aristas(c), new THREE.LineBasicMaterial({ color: LINEA }));
+      g.add(o.linea);
+      c.pts.forEach(function (q) { o.esquinas.push(punto(c, q, c.t0), punto(c, q, c.t1)); });
+      o.madera = mat.color;
+      piezas.push(o);
+      modelo.add(g);
+    });
+    // Tornillos y tarugos: `puntos` es donde queda la cabeza y `punta`, hacia dónde entra.
+    D.tornillos.forEach(function (t) {
+      var g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ roughness: 0.4 });
+      var o = { d: t, g: g, partes: [{ mat: mat, zona: null }], esquinas: [], fijo: false, madera: t.color, tornillo: true };
+      var eje = dir(t.punta).normalize(), giro = new THREE.Quaternion().setFromUnitVectors(new V3(0, -1, 0), eje);
+      var L = t.largo * S, r = t.diametro * S / 2;
+      var vastago = new THREE.CylinderGeometry(r * 0.8, r * 0.25, L, 8).translate(0, -L / 2, 0);
+      var cabeza = new THREE.CylinderGeometry(r * 2, r * 1.2, r * 1.4, 14).translate(0, -r * 0.4, 0);
+      t.puntos.forEach(function (q) {
+        [vastago, cabeza].forEach(function (geo) {
+          var me = new THREE.Mesh(geo, mat);
+          me.quaternion.copy(giro);
+          me.position.copy(m(q));
+          me.userData.o = o;
+          tocables.push(me);
+          g.add(me);
+        });
+        o.esquinas.push(m(q));
+      });
+      piezas.push(o);
+      modelo.add(g);
+    });
+
+    // ---- cotas ----
+    var grupoCotas = new THREE.Group(), etiquetas = [];
+    modelo.add(grupoCotas);
+    function armarCotas() {
+      while (grupoCotas.children.length) { var h = grupoCotas.children[0]; h.geometry.dispose(); grupoCotas.remove(h); }
+      $("cotas").textContent = "";
+      etiquetas = [];
+      D.pasos[paso].cotas.forEach(function (k) {
+        var a = m(k.de), b = m(k.a), s = dir(k.separa || [0, 0, 0]), a2 = a.clone().add(s), b2 = b.clone().add(s);
+        var g = new THREE.BufferGeometry().setFromPoints([a, a2, b, b2, a2, b2]);
+        var l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: "#1f4e78", depthTest: false, transparent: true }));
+        l.renderOrder = 9;
+        grupoCotas.add(l);
+        [a2, b2].forEach(function (q) {
+          var e = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: "#1f4e78", depthTest: false, transparent: true }));
+          e.position.copy(q); e.renderOrder = 9; e.userData.punto = true;
+          grupoCotas.add(e);
+        });
+        var n = el("div", "cota", k.texto);
+        $("cotas").appendChild(n);
+        etiquetas.push({ n: n, p: a2.clone().add(b2).multiplyScalar(0.5) });
+      });
+    }
+
+    // ---- estado de cada paso ----
+    var est = { despiece: false, medidas: false, detalle: false, vista: null, t0: 0, fin: 0, explosion: 0, sel: null };
+    var POSES = {
+      de_pie: 0, boca_abajo: Math.PI / 2, boca_arriba: -Math.PI / 2,
+      apoyado: -(D.inclinacion || 0) * Math.PI / 180
+    };
+    var EJE_X = new V3(1, 0, 0);
+    function giroPose(n) { return new THREE.Quaternion().setFromAxisAngle(EJE_X, POSES[n] || 0); }
+    function poseActual() { return est.vista ? "de_pie" : D.pasos[paso].pose; }
+
+    /** Color de una parte cuando el paso n ya terminó. */
+    function colorEn(o, z, n) {
+      var acabado = z && z.color;
+      if (o.fijo) return o.madera;
+      if (n === 0) return acabado || o.madera;
+      if (acabado && z.paso <= n) return acabado;
+      if (o.d.base && o.d.base.paso <= n && o.d.paso <= n) return o.d.base.color;
+      return o.d.paso === n ? o.madera : GRIS;
+    }
+    function visible(o, n) { return n === 0 || o.d.paso <= n; }
+
+    var DUR = 0.95, tiempos = [];
+    function prepararPaso() {
+      tiempos = [];
+      var t = est.giraPose ? 0.7 : 0.15, ordenes = {}, fin = t;
+      piezas.forEach(function (o) {
+        if (paso && o.d.paso === paso) {
+          var k = o.d.orden || 1;
+          (ordenes[k] = ordenes[k] || []).push(o);
+        }
+      });
+      Object.keys(ordenes).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
+        ordenes[k].forEach(function (o, i) { o.ini = t + i * 0.22; fin = Math.max(fin, o.ini + DUR); });
+        t = fin + 0.1;
+      });
+      piezas.forEach(function (o) {
+        o.partes.forEach(function (q) {
+          q.antes = color(paso ? colorEn(o, q.zona, paso - 1) : colorEn(o, q.zona, 0));
+          q.luego = color(colorEn(o, q.zona, paso));
+          var pinta = paso && ((q.zona && q.zona.paso === paso) || (o.d.base && o.d.base.paso === paso));
+          q.ini = pinta ? t + ((q.zona && q.zona.orden || 1) - 1) * 1.1 : 0;
+          q.dur = pinta ? 1 : 0;
+          fin = Math.max(fin, q.ini + q.dur);
+        });
+        var nueva = paso && o.d.paso === paso;
+        if (o.linea) o.linea.material.color.set(nueva ? LINEA_NUEVA : LINEA);
+      });
+      est.fin = fin;
+    }
+    function suave(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+
+    function aplicar(t) {
+      piezas.forEach(function (o) {
+        var ver = visible(o, paso), k = 1;
+        if (paso && o.d.paso === paso) { k = suave((t - o.ini) / DUR); ver = ver && t >= o.ini; }
+        o.g.visible = ver;
+        var e = est.explosion * D.despiece.separacion * (o.d.capa || 0), q = [0, 0, 0];
+        q["xyz".indexOf(D.despiece.eje)] = e;
+        o.g.position.copy(dir(q)).add(dir(o.d.entra).multiplyScalar(1 - k));
+        o.partes.forEach(function (p) {
+          var f = p.dur ? suave((t - p.ini) / p.dur) : 1;
+          p.mat.color.copy(p.antes).lerp(p.luego, f);
+          var sel = est.sel === o;
+          p.mat.emissive.copy(color(sel ? RESALTE : "#000000"));
+          p.mat.emissiveIntensity = sel ? 0.45 : 0;
+        });
+      });
+    }
+
+    /** Esquinas (mundo) de lo que se ve al final del paso, con el despiece pedido. */
+    function esquinas(q, expl) {
+      var out = [], y = 1e9;
+      piezas.forEach(function (o) {
+        if (!visible(o, paso)) return;
+        var r = [0, 0, 0];
+        r["xyz".indexOf(D.despiece.eje)] = expl * D.despiece.separacion * (o.d.capa || 0);
+        var s = dir(r);
+        o.esquinas.forEach(function (e) {
+          var v = e.clone().add(s).applyQuaternion(q);
+          y = Math.min(y, v.y);
+          out.push(v);
+        });
+      });
+      out.forEach(function (v) { v.y -= y; });
+      return { pts: out, sube: -y };
+    }
+
+    // ---- cámara ----
+    var viaje = null, ARRIBA = 54, ABAJO = 52, LADO = 86;
+    function direccion(az, elev) {
+      var a = az * Math.PI / 180, e = elev * Math.PI / 180;
+      return new V3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+    }
+    function volar(pos, mira, ya) {
+      if (ya || QUIETO) { camera.position.copy(pos); controls.target.copy(mira); viaje = null; return; }
+      viaje = { t: performance.now(), p0: camera.position.clone(), m0: controls.target.clone(), p1: pos, m1: mira };
+    }
+    function encuadrar(d, pts, ya) {
+      var min = new V3(1e9, 1e9, 1e9), max = min.clone().negate();
+      pts.forEach(function (p) { min.min(p); max.max(p); });
+      var mira = min.add(max).multiplyScalar(0.5);
+      var der = new V3().crossVectors(new V3(0, 1, 0), d).normalize(), arr = new V3().crossVectors(d, der);
+      var tv = Math.tan(camera.fov * Math.PI / 360), th = tv * camera.aspect, dist = 0;
+      pts.forEach(function (p) {
+        var r = p.clone().sub(mira), f = r.dot(d);
+        dist = Math.max(dist, Math.abs(r.dot(der)) / (th * (1 - LADO / caja.clientWidth)) + f, Math.abs(r.dot(arr)) / (tv * (1 - (ARRIBA + ABAJO) / caja.clientHeight)) + f);
+      });
+      dist *= est.medidas ? 1.18 : 1.05;
+      // Se corre la mira para que la pieza quede en el hueco que dejan los botones.
+      mira.addScaledVector(arr, (ARRIBA - ABAJO) / caja.clientHeight * tv * dist).addScaledVector(der, LADO / caja.clientWidth * th * dist);
+      volar(mira.clone().addScaledVector(d, dist), mira, ya);
+    }
+    function centrar(ya) {
+      var P = D.pasos[paso], v = { frente: [0, 4], espalda: [180, 4], perfil: [90, 4] }[est.vista] || P.vista;
+      var q = giroPose(poseActual());
+      if (est.despiece && !est.vista) v = P.vista_despiece || v;
+      if (est.despiece && est.vista && est.vista !== "perfil") v = [v[0] + 40, 12];
+      var e = esquinas(q, est.despiece ? 1 : 0);
+      if (est.detalle && P.detalle) {
+        var c = m(P.detalle.punto).applyQuaternion(q);
+        c.y += e.sube;
+        var tv = Math.tan(camera.fov * Math.PI / 360) * Math.min(1, camera.aspect);
+        volar(c.clone().addScaledVector(direccion(P.detalle.vista[0], P.detalle.vista[1]), P.detalle.radio * S / tv), c, ya);
+        return;
+      }
+      encuadrar(direccion(v[0], v[1]), e.pts, ya);
+    }
+    controls.addEventListener("start", function () { viaje = null; });
+
+    function botones() {
+      var P = D.pasos[paso];
+      $("b-despiece").setAttribute("aria-pressed", est.despiece);
+      $("b-medidas").setAttribute("aria-pressed", est.medidas);
+      $("b-detalle").setAttribute("aria-pressed", est.detalle);
+      $("b-detalle").disabled = !P.detalle;
+      $("b-medidas").disabled = !P.cotas.length;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-vista]"), function (b) {
+        if (b.dataset.vista !== "centrar") b.setAttribute("aria-pressed", est.vista === b.dataset.vista);
+      });
+      grupoCotas.visible = est.medidas && !est.despiece;
+      $("cotas").style.display = grupoCotas.visible ? "" : "none";
+    }
+    $("b-despiece").addEventListener("click", function () { est.despiece = !est.despiece; est.detalle = false; botones(); centrar(); });
+    $("b-medidas").addEventListener("click", function () {
+      est.medidas = !est.medidas;
+      if (est.medidas) est.despiece = false;
+      botones(); centrar();
+    });
+    $("b-detalle").addEventListener("click", function () {
+      est.detalle = !est.detalle; est.vista = null; est.despiece = false; botones(); centrar();
+      info(est.detalle ? "Detalle" : "", est.detalle ? D.pasos[paso].detalle.texto : AYUDA);
+    });
+    $("b-repetir").addEventListener("click", function () { est.vista = null; est.giraPose = false; prepararPaso(); est.t0 = performance.now(); botones(); centrar(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-vista]"), function (b) {
+      b.addEventListener("click", function () {
+        est.vista = b.dataset.vista === "centrar" ? null : b.dataset.vista;
+        est.detalle = false;
+        botones(); centrar();
+      });
+    });
+
+    // ---- tocar una pieza ----
+    var rayo = new THREE.Raycaster(), baja = null;
+    renderer.domElement.addEventListener("pointerdown", function (e) { baja = [e.clientX, e.clientY]; });
+    renderer.domElement.addEventListener("pointerup", function (e) {
+      if (!baja || Math.hypot(e.clientX - baja[0], e.clientY - baja[1]) > 7) return;
+      var r = renderer.domElement.getBoundingClientRect();
+      rayo.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2 }, camera);
+      // El raycaster no mira la visibilidad del grupo: se filtran las piezas que aún no aparecen.
+      var h = rayo.intersectObjects(tocables.filter(function (x) { return x.userData.o.g.visible; }))[0];
+      est.sel = h ? h.object.userData.o : null;
+      if (h) info(est.sel.d.nombre, est.sel.d.medida); else info("", AYUDA);
+    });
+
+    function tamano() {
+      var w = caja.clientWidth, h = caja.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(function () { tamano(); centrar(true); }).observe(caja);
+
+    var previo = performance.now();
+    function cuadro(ahora) {
+      requestAnimationFrame(cuadro);
+      var dt = Math.min(0.05, (ahora - previo) / 1000), k = QUIETO ? 1 : 1 - Math.exp(-dt * 7);
+      previo = ahora;
+      est.explosion += ((est.despiece ? 1 : 0) - est.explosion) * k;
+      if (est.salta) { est.explosion = est.despiece ? 1 : 0; k = 1; est.salta = false; }
+      aplicar(QUIETO ? 1e6 : (ahora - est.t0) / 1000);
+      modelo.quaternion.slerp(giroPose(poseActual()), k);
+      var e = esquinas(modelo.quaternion, est.explosion);
+      modelo.position.y = e.sube;
+      piso.position.y = -0.005;
+      pared.visible = !!D.pasos[paso].pared && !est.vista && !est.despiece;
+      if (pared.visible) {
+        var z = 1e9;
+        e.pts.forEach(function (p) { z = Math.min(z, p.z); });
+        pared.position.set(0, TAM * 0.675, z - 0.01);
+      }
+      if (viaje) {
+        var f = Math.min(1, (ahora - viaje.t) / 750), s = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+        camera.position.lerpVectors(viaje.p0, viaje.p1, s);
+        controls.target.lerpVectors(viaje.m0, viaje.m1, s);
+        if (f === 1) viaje = null;
+      }
+      controls.update();
+      if (grupoCotas.visible) {
+        // Los puntos de las cotas se ven del mismo tamaño aunque la cámara se acerque.
+        var lejos = camera.position.distanceTo(controls.target) * 0.0028;
+        grupoCotas.children.forEach(function (x) { if (x.userData.punto) x.scale.setScalar(lejos); });
+      }
+      renderer.render(scene, camera);
+      if (grupoCotas.visible) {
+        var w = caja.clientWidth, h = caja.clientHeight;
+        etiquetas.forEach(function (x) {
+          var q = x.p.clone().applyMatrix4(modelo.matrixWorld).project(camera);
+          x.n.style.transform = "translate(-50%,-50%) translate(" + ((q.x + 1) / 2 * w).toFixed(1) + "px," + ((1 - q.y) / 2 * h).toFixed(1) + "px)";
+          x.n.style.visibility = q.z < 1 ? "" : "hidden";
+        });
+      }
+    }
+
+    tamano();
+    requestAnimationFrame(cuadro);
+    var poseAntes = null;
+    return {
+      estado: est, camara: camera, piezas: piezas,
+      entrar: function (ya) {
+        est.vista = null; est.detalle = false; est.despiece = false; est.sel = null;
+        est.giraPose = poseAntes !== null && poseAntes !== D.pasos[paso].pose;
+        poseAntes = D.pasos[paso].pose;
+        est.salta = !!ya;
+        prepararPaso();
+        est.t0 = performance.now() - (ya ? 1e6 : 0);
+        armarCotas(); botones(); centrar(ya);
+      }
+    };
+  }
+
+  try {
+    if (!window.THREE || !THREE.OrbitControls) throw new Error("No cargó la librería 3D: revisa tu conexión a internet y vuelve a abrir el archivo.");
+    escena3d = crearEscena();
+  } catch (e) {
+    info("No se pudo mostrar el 3D", (e && e.message) || "Prueba con Chrome o Edge actualizados.");
+    AYUDA = $("info").lastChild.textContent;
+  }
+  window.visor3d = { ir: ir, escena: escena3d, datos: D };
+  var inicial = /paso=(\d+)/.exec(location.hash);
+  ir(inicial ? +inicial[1] : 0, true);
+})();
+</script>
+</body>
+</html>
